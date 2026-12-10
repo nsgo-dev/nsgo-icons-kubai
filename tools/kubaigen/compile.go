@@ -22,6 +22,10 @@ const (
 	// slotRest keeps its value from the rest pose: a gradient's ends and a
 	// stroke's dashes, which the platform does not animate.
 	slotRest
+	// slotPath and slotGradient name a path or a gradient by its place in
+	// the frame, after those of the variants written before it.
+	slotPath
+	slotGradient
 )
 
 type tok struct {
@@ -53,15 +57,16 @@ type compiler struct {
 	grads map[string]int
 	names []string
 	paths int
-	seen  map[string]string
+	seen  map[string]int
 	// union holds the attributes an element has in some frame of the
 	// motion, by its place in the tree, so each frame writes them all.
 	union map[string]map[string]bool
 	warn  map[string]bool
 }
 
-func (c *compiler) sym(s string)          { c.toks = append(c.toks, tok{kind: slotSym, s: s}) }
+func (c *compiler) sym(s string)              { c.toks = append(c.toks, tok{kind: slotSym, s: s}) }
 func (c *compiler) num(k slotKind, v float64) { c.toks = append(c.toks, tok{kind: k, v: v}) }
+func (c *compiler) ref(k slotKind, i int)     { c.toks = append(c.toks, tok{kind: k, v: float64(i)}) }
 
 var optional = []string{"transform", "opacity", "stroke-dashoffset", "fill-opacity", "stroke-opacity", "stroke-width"}
 
@@ -86,7 +91,7 @@ func collectUnion(root *element, union map[string]map[string]bool) {
 }
 
 func compileFrame(root *element, union map[string]map[string]bool, warn map[string]bool) ([]tok, error) {
-	c := &compiler{ids: map[string]*element{}, grads: map[string]int{}, union: union, warn: warn, seen: map[string]string{}}
+	c := &compiler{ids: map[string]*element{}, grads: map[string]int{}, union: union, warn: warn, seen: map[string]int{}}
 	root.walk(func(e *element) {
 		if id := e.attr("id"); id != "" {
 			c.ids[id] = e
@@ -315,7 +320,7 @@ func shapeSegs(e *element) ([]seg, error) {
 
 // path writes a path definition and returns its number.
 // A shape, its outline and its outline's mask share one path.
-func (c *compiler) path(segs []seg) string {
+func (c *compiler) path(segs []seg) int {
 	var key strings.Builder
 	for _, s := range segs {
 		key.WriteByte(s.cmd)
@@ -335,7 +340,7 @@ func (c *compiler) path(segs []seg) string {
 		}
 	}
 	c.sym(";")
-	id := strconv.Itoa(c.paths)
+	id := c.paths
 	c.paths++
 	c.seen[key.String()] = id
 	return id
@@ -369,7 +374,7 @@ func (c *compiler) paint(p string, segs []seg) error {
 			c.grads[id] = i
 			c.names = append(c.names, id)
 		}
-		c.sym("g" + strconv.Itoa(i))
+		c.ref(slotGradient, i)
 		bx0, by0, bx1, by1 := bounds(segs)
 		w, h := bx1-bx0, by1-by0
 		gx := func(a string, def float64) float64 { return parseNum(g.attr(a), def) }
@@ -451,7 +456,7 @@ func (c *compiler) shape(segs []seg, st style) error {
 		}
 		c.alpha(st.opacity * st.fillOp)
 		c.sym("F")
-		c.sym(id)
+		c.ref(slotPath, id)
 		if err := c.paint(st.fill, segs); err != nil {
 			return err
 		}
@@ -461,7 +466,7 @@ func (c *compiler) shape(segs []seg, st style) error {
 		}
 		if st.light {
 			c.sym("H")
-			c.sym(id)
+			c.ref(slotPath, id)
 			c.sym(st.fillRule)
 		}
 	}
@@ -471,7 +476,7 @@ func (c *compiler) shape(segs []seg, st style) error {
 		}
 		c.alpha(st.opacity * st.strokeOp)
 		c.sym("K")
-		c.sym(id)
+		c.ref(slotPath, id)
 		if err := c.paint(st.stroke, segs); err != nil {
 			return err
 		}
@@ -531,7 +536,7 @@ func (c *compiler) geometry(e *element, m matrix, out *[]seg, keep func(*element
 	return nil
 }
 
-func (c *compiler) ref(u string) *element {
+func (c *compiler) target(u string) *element {
 	if !strings.HasPrefix(u, "url(#") {
 		return nil
 	}
@@ -539,7 +544,7 @@ func (c *compiler) ref(u string) *element {
 }
 
 func (c *compiler) clip(u string) error {
-	cp := c.ref(u)
+	cp := c.target(u)
 	if cp == nil {
 		return fmt.Errorf("clip %q", u)
 	}
@@ -555,7 +560,7 @@ func (c *compiler) clip(u string) error {
 	}
 	id := c.path(segs)
 	c.sym("c")
-	c.sym(id)
+	c.ref(slotPath, id)
 	c.sym(rule)
 	return nil
 }
@@ -564,7 +569,7 @@ func (c *compiler) clip(u string) error {
 // white rectangle with black shapes cut out of it, as the outside outline
 // and a badge's gap are. Other masks are left out.
 func (c *compiler) mask(u string, e *element) error {
-	mk := c.ref(u)
+	mk := c.target(u)
 	if mk == nil {
 		return fmt.Errorf("mask %q", u)
 	}
@@ -595,7 +600,7 @@ func (c *compiler) mask(u string, e *element) error {
 	}
 	id := c.path(segs)
 	c.sym("o")
-	c.sym(id)
+	c.ref(slotPath, id)
 	c.sym(rule)
 	return nil
 }

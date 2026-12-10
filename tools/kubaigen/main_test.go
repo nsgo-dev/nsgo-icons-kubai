@@ -92,4 +92,7 @@ func TestLink(t *testing.T) {
 	if p.variants != 2 {
 		t.Fatalf("%d variants in %q", p.variants, p.text)
 	}
+	if !strings.Contains(p.text, "F 0 #FFFFFF") || !strings.Contains(p.text, "F 1 #FFFFFF") {
+		t.Fatalf("variants do not draw their own paths in %q", p.text)
+	}
 }

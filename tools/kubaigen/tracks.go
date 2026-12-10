@@ -65,9 +65,12 @@ type program struct {
 func skeleton(ts []tok) string {
 	var b strings.Builder
 	for _, t := range ts {
-		if t.kind == slotSym {
+		switch t.kind {
+		case slotSym:
 			b.WriteString(t.s)
-		} else {
+		case slotPath, slotGradient:
+			b.WriteString(fmtNum(t.v, 0))
+		default:
 			b.WriteByte('#')
 		}
 		b.WriteByte(' ')
@@ -111,6 +114,7 @@ func link(frames []string, ts []float64) (program, map[string]bool, error) {
 	}
 	tr := &trackSet{index: map[string]int{}}
 	var text strings.Builder
+	paths, gradients := 0, 0
 	for _, k := range order {
 		members := groups[k]
 		in := map[int]bool{}
@@ -122,8 +126,15 @@ func link(frames []string, ts []float64) (program, map[string]bool, error) {
 			if j > 0 {
 				text.WriteByte(' ')
 			}
-			if t.kind == slotSym {
+			switch t.kind {
+			case slotSym:
 				text.WriteString(t.s)
+				continue
+			case slotPath:
+				text.WriteString(strconv.Itoa(paths + int(t.v)))
+				continue
+			case slotGradient:
+				text.WriteString("g" + strconv.Itoa(gradients+int(t.v)))
 				continue
 			}
 			if t.kind == slotRest {
@@ -149,6 +160,14 @@ func link(frames []string, ts []float64) (program, map[string]bool, error) {
 			text.WriteString(tr.arg(xs, ys, n, prec))
 		}
 		text.WriteByte(' ')
+		for _, t := range tmpl {
+			switch {
+			case t.kind == slotSym && t.s == "P":
+				paths++
+			case t.kind == slotSym && t.s == "G":
+				gradients++
+			}
+		}
 	}
 	out := strings.TrimSpace(optimizeAlpha(text.String()))
 	if len(tr.list) > 0 {

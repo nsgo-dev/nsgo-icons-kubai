@@ -175,7 +175,7 @@ func inputs(upstream string) (string, error) {
 		files = append(files, paths...)
 	}
 	sort.Strings(files)
-	files = append([]string{filepath.Join(upstream, "LICENSE-ICONS")}, files...)
+	files = append([]string{filepath.Join(upstream, "licenses", "LICENSE-ICONS")}, files...)
 	for _, f := range files {
 		data, err := os.ReadFile(f)
 		if err != nil {
@@ -205,7 +205,7 @@ func run(upstream, commit, out, gallery string, check bool) error {
 	if status != "" {
 		return fmt.Errorf("upstream checkout must be clean")
 	}
-	license, err := os.ReadFile(filepath.Join(upstream, "LICENSE-ICONS"))
+	license, err := os.ReadFile(filepath.Join(upstream, "licenses", "LICENSE-ICONS"))
 	if err != nil {
 		return err
 	}

@@ -142,6 +142,9 @@ globalThis.kubai = {
     const def = defs.get(name) || glyphs.get(name.slice(1)), out = [];
     for (const dir of [false, true]) {
       const d = dir ? swapped(def) : def;
+      // The first render settles which outlines stay bare over the whole
+      // hover, so it runs without a phase, as upstream's first markup does.
+      renderInner(d, { k: 'K', paint: 'template', names: false });
       for (const t of ts) {
         const e = EASE(t);
         globalThis[PHASE] = { out: dir, e };

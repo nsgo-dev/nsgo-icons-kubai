@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Add 191 icons from upstream, 3,136 in all, with its redrawn shapes and smoother hover motion.
+- Draw icons such as Door, FileText, FirstAid, LogIn and Microwave whole through their hover; their layers swapped shapes or lost an outline.
 - Generate the same icons on every machine: kubaigen no longer lets arm64 fuse a multiply and an add, which moved points of Igloo, Locomotive, Mop, Submarine, Tractor and YogaMat by a thousandth of a unit.
 
 ## [0.1.0] - 2026-11-26
