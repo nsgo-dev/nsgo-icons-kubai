@@ -113,7 +113,7 @@ func panel(cx *core.Scope, s *state) core.Node {
 	}
 	copied := core.NewSignal(cx, "")
 	stats := core.NewSignal(cx, statsOn(cx))
-	return core.View{Style: core.Style{Width: core.Pt(panelWidth), Height: core.Pct(100), FlexShrink: 0, Borders: core.Edges{Left: 1}},
+	return core.View{Style: core.Style{Width: core.Pt(panelWidth), Height: core.Pct(100), FlexShrink: core.NoShrink, Borders: core.Edges{Left: 1}},
 		StyleFunc: func() core.Style { return core.Style{BorderColor: colors.Line(), Background: colors.Surface()} },
 		Children: []core.Node{
 			ui.ScrollView{Style: ui.FillRest, TestID: "panel", Children: []core.Node{

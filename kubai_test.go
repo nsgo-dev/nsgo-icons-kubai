@@ -2,6 +2,7 @@ package kubai
 
 import (
 	"math"
+	"reflect"
 	"slices"
 	"sync"
 	"testing"
@@ -114,7 +115,7 @@ func TestHover(t *testing.T) {
 	if len(icon.Drawing.Slots) == 0 {
 		t.Fatal("a hovered icon binds no numbers")
 	}
-	if slices.Equal(icon.Ops, rest) {
+	if reflect.DeepEqual(icon.Ops, rest) {
 		t.Fatal("the hover pose is the rest pose")
 	}
 	app.HoverOut()
@@ -139,7 +140,7 @@ func TestClick(t *testing.T) {
 	}
 	app.Advance(duration)
 	icon = app.Find("icon")
-	if slices.Equal(icon.Ops, rest) {
+	if reflect.DeepEqual(icon.Ops, rest) {
 		t.Fatal("the click pose is the rest pose")
 	}
 	app.Advance(duration)

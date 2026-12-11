@@ -34,6 +34,8 @@ func In(locale string) Messages { return Messages{lang: Catalog.Match(locale)} }
 // For returns the messages in the language the app shows under cx
 // (i18n.Language), their times as the user reads them; a binding that
 // says them follows both as they change.
+//
+//go:noinline
 func For(cx *core.Scope) Messages {
 	msgs := In(i18n.Language(cx))
 	msgs.hc = cx.Env().LocaleSettings().HourCycle
@@ -41,8 +43,8 @@ func For(cx *core.Scope) Messages {
 }
 
 // Parameters names the parameters of each message that has some, by
-// its method, for the TSX declarations of the messages
-// (tsx.RegisterMessages).
+// its method, for code that calls the messages by name, such as a
+// binding that declares them to another language.
 var Parameters = map[string][]string{
 	"SearchPlaceholder": {"count"},
 	"IconCount":         {"count"},
@@ -119,109 +121,17 @@ var keyOfText = [numTexts]string{
 }
 
 // textsEn are the messages without arguments in en.
-var textsEn = i18n.NewTexts(""+
-	"Kubai Icons"+
-	"No icons match"+
-	"Usage"+
-	"Copy"+
-	"Copied"+
-	"Settings"+
-	"Size"+
-	"Color"+
-	"Variant"+
-	"Color"+
-	"Soft"+
-	"Tone"+
-	"Click"+
-	"On"+
-	"Off"+
-	"Stats"+
-	"Language"+
-	"System"+
-	"Blue"+
-	"Indigo"+
-	"Pink"+
-	"Green"+
-	"Amber"+
-	"Custom",
+var textsEn = i18n.NewTexts("Kubai IconsNo icons matchUsageCopyCopiedSettingsSizeColorVariantColorSoftToneClickOnOffStatsLanguageSystemBlueIndigoPinkGreenAmberCustom",
 	[]uint16{
-		11,
-		14,
-		5,
-		4,
-		6,
-		8,
-		4,
-		5,
-		7,
-		5,
-		4,
-		4,
-		5,
-		2,
-		3,
-		5,
-		8,
-		6,
-		4,
-		6,
-		4,
-		5,
-		5,
-		6,
+		11, 14, 5, 4, 6, 8, 4, 5, 7, 5, 4, 4, 5, 2, 3, 5,
+		8, 6, 4, 6, 4, 5, 5, 6,
 	})
 
 // textsZhHans are the messages without arguments in zh-Hans.
-var textsZhHans = i18n.NewTexts(""+
-	"Kubai Icons"+
-	"没有匹配的图标"+
-	"用法"+
-	"复制"+
-	"已复制"+
-	"设置"+
-	"大小"+
-	"颜色"+
-	"样式"+
-	"彩色"+
-	"柔和"+
-	"色调"+
-	"点击"+
-	"开"+
-	"关"+
-	"统计"+
-	"语言"+
-	"系统"+
-	"蓝"+
-	"靛"+
-	"粉"+
-	"绿"+
-	"琥珀"+
-	"自定义",
+var textsZhHans = i18n.NewTexts("Kubai Icons没有匹配的图标用法复制已复制设置大小颜色样式彩色柔和色调点击开关统计语言系统蓝靛粉绿琥珀自定义",
 	[]uint16{
-		11,
-		21,
-		6,
-		6,
-		9,
-		6,
-		6,
-		6,
-		6,
-		6,
-		6,
-		6,
-		6,
-		3,
-		3,
-		6,
-		6,
-		6,
-		3,
-		3,
-		3,
-		3,
-		6,
-		9,
+		11, 21, 6, 6, 9, 6, 6, 6, 6, 6, 6, 6, 6, 3, 3, 6,
+		6, 6, 3, 3, 3, 3, 6, 9,
 	})
 
 // texts returns the messages without arguments in lang, nil for a
@@ -242,6 +152,8 @@ var suppliedTexts = map[string]*[numTexts]string{}
 
 // text says the message without arguments at i in the language of msgs,
 // else of the languages it falls back to, else of the source.
+//
+//go:noinline
 func (msgs Messages) text(i int) string {
 	if i18n.IsPseudo(msgs.lang) {
 		return i18n.Pseudo(msgs.lang, textsEn.At(i))
@@ -259,6 +171,14 @@ func (msgs Messages) text(i int) string {
 			}
 		}
 	}
+}
+
+// textFor says the message without arguments at i in the language the app
+// shows under cx.
+//
+//go:noinline
+func textFor(cx *core.Scope, i int) string {
+	return In(i18n.Language(cx)).text(i)
 }
 
 // Supply adds the messages t has in lang to the catalog, over its own.
@@ -301,7 +221,7 @@ func (msgs Messages) arg(s string) string {
 // in the language the app shows under cx.
 //
 // The app's name, which its packages list it under in each language.
-func AppName(cx *core.Scope) string { return For(cx).AppName() }
+func AppName(cx *core.Scope) string { return textFor(cx, textAppName) }
 
 // AppName is the package's AppName in the language of msgs.
 func (msgs Messages) AppName() string { return msgs.text(textAppName) }
@@ -367,161 +287,161 @@ func (msgs Messages) IconCount(count int) string {
 
 // NoIconsMatch says "No icons match"
 // in the language the app shows under cx.
-func NoIconsMatch(cx *core.Scope) string { return For(cx).NoIconsMatch() }
+func NoIconsMatch(cx *core.Scope) string { return textFor(cx, textNoIconsMatch) }
 
 // NoIconsMatch is the package's NoIconsMatch in the language of msgs.
 func (msgs Messages) NoIconsMatch() string { return msgs.text(textNoIconsMatch) }
 
 // Usage says "Usage"
 // in the language the app shows under cx.
-func Usage(cx *core.Scope) string { return For(cx).Usage() }
+func Usage(cx *core.Scope) string { return textFor(cx, textUsage) }
 
 // Usage is the package's Usage in the language of msgs.
 func (msgs Messages) Usage() string { return msgs.text(textUsage) }
 
 // Copy says "Copy"
 // in the language the app shows under cx.
-func Copy(cx *core.Scope) string { return For(cx).Copy() }
+func Copy(cx *core.Scope) string { return textFor(cx, textCopy) }
 
 // Copy is the package's Copy in the language of msgs.
 func (msgs Messages) Copy() string { return msgs.text(textCopy) }
 
 // Copied says "Copied"
 // in the language the app shows under cx.
-func Copied(cx *core.Scope) string { return For(cx).Copied() }
+func Copied(cx *core.Scope) string { return textFor(cx, textCopied) }
 
 // Copied is the package's Copied in the language of msgs.
 func (msgs Messages) Copied() string { return msgs.text(textCopied) }
 
 // Settings says "Settings"
 // in the language the app shows under cx.
-func Settings(cx *core.Scope) string { return For(cx).Settings() }
+func Settings(cx *core.Scope) string { return textFor(cx, textSettings) }
 
 // Settings is the package's Settings in the language of msgs.
 func (msgs Messages) Settings() string { return msgs.text(textSettings) }
 
 // Size says "Size"
 // in the language the app shows under cx.
-func Size(cx *core.Scope) string { return For(cx).Size() }
+func Size(cx *core.Scope) string { return textFor(cx, textSize) }
 
 // Size is the package's Size in the language of msgs.
 func (msgs Messages) Size() string { return msgs.text(textSize) }
 
 // Color says "Color"
 // in the language the app shows under cx.
-func Color(cx *core.Scope) string { return For(cx).Color() }
+func Color(cx *core.Scope) string { return textFor(cx, textColor) }
 
 // Color is the package's Color in the language of msgs.
 func (msgs Messages) Color() string { return msgs.text(textColor) }
 
 // Variant says "Variant"
 // in the language the app shows under cx.
-func Variant(cx *core.Scope) string { return For(cx).Variant() }
+func Variant(cx *core.Scope) string { return textFor(cx, textVariant) }
 
 // Variant is the package's Variant in the language of msgs.
 func (msgs Messages) Variant() string { return msgs.text(textVariant) }
 
 // VariantColor says "Color"
 // in the language the app shows under cx.
-func VariantColor(cx *core.Scope) string { return For(cx).VariantColor() }
+func VariantColor(cx *core.Scope) string { return textFor(cx, textVariantColor) }
 
 // VariantColor is the package's VariantColor in the language of msgs.
 func (msgs Messages) VariantColor() string { return msgs.text(textVariantColor) }
 
 // VariantSoft says "Soft"
 // in the language the app shows under cx.
-func VariantSoft(cx *core.Scope) string { return For(cx).VariantSoft() }
+func VariantSoft(cx *core.Scope) string { return textFor(cx, textVariantSoft) }
 
 // VariantSoft is the package's VariantSoft in the language of msgs.
 func (msgs Messages) VariantSoft() string { return msgs.text(textVariantSoft) }
 
 // Tone says "Tone"
 // in the language the app shows under cx.
-func Tone(cx *core.Scope) string { return For(cx).Tone() }
+func Tone(cx *core.Scope) string { return textFor(cx, textTone) }
 
 // Tone is the package's Tone in the language of msgs.
 func (msgs Messages) Tone() string { return msgs.text(textTone) }
 
 // Click says "Click"
 // in the language the app shows under cx.
-func Click(cx *core.Scope) string { return For(cx).Click() }
+func Click(cx *core.Scope) string { return textFor(cx, textClick) }
 
 // Click is the package's Click in the language of msgs.
 func (msgs Messages) Click() string { return msgs.text(textClick) }
 
 // On says "On"
 // in the language the app shows under cx.
-func On(cx *core.Scope) string { return For(cx).On() }
+func On(cx *core.Scope) string { return textFor(cx, textOn) }
 
 // On is the package's On in the language of msgs.
 func (msgs Messages) On() string { return msgs.text(textOn) }
 
 // Off says "Off"
 // in the language the app shows under cx.
-func Off(cx *core.Scope) string { return For(cx).Off() }
+func Off(cx *core.Scope) string { return textFor(cx, textOff) }
 
 // Off is the package's Off in the language of msgs.
 func (msgs Messages) Off() string { return msgs.text(textOff) }
 
 // StatsSend says "Stats"
 // in the language the app shows under cx.
-func StatsSend(cx *core.Scope) string { return For(cx).StatsSend() }
+func StatsSend(cx *core.Scope) string { return textFor(cx, textStatsSend) }
 
 // StatsSend is the package's StatsSend in the language of msgs.
 func (msgs Messages) StatsSend() string { return msgs.text(textStatsSend) }
 
 // Language says "Language"
 // in the language the app shows under cx.
-func Language(cx *core.Scope) string { return For(cx).Language() }
+func Language(cx *core.Scope) string { return textFor(cx, textLanguage) }
 
 // Language is the package's Language in the language of msgs.
 func (msgs Messages) Language() string { return msgs.text(textLanguage) }
 
 // LanguageSystem says "System"
 // in the language the app shows under cx.
-func LanguageSystem(cx *core.Scope) string { return For(cx).LanguageSystem() }
+func LanguageSystem(cx *core.Scope) string { return textFor(cx, textLanguageSystem) }
 
 // LanguageSystem is the package's LanguageSystem in the language of msgs.
 func (msgs Messages) LanguageSystem() string { return msgs.text(textLanguageSystem) }
 
 // ColorBlue says "Blue"
 // in the language the app shows under cx.
-func ColorBlue(cx *core.Scope) string { return For(cx).ColorBlue() }
+func ColorBlue(cx *core.Scope) string { return textFor(cx, textColorBlue) }
 
 // ColorBlue is the package's ColorBlue in the language of msgs.
 func (msgs Messages) ColorBlue() string { return msgs.text(textColorBlue) }
 
 // ColorIndigo says "Indigo"
 // in the language the app shows under cx.
-func ColorIndigo(cx *core.Scope) string { return For(cx).ColorIndigo() }
+func ColorIndigo(cx *core.Scope) string { return textFor(cx, textColorIndigo) }
 
 // ColorIndigo is the package's ColorIndigo in the language of msgs.
 func (msgs Messages) ColorIndigo() string { return msgs.text(textColorIndigo) }
 
 // ColorPink says "Pink"
 // in the language the app shows under cx.
-func ColorPink(cx *core.Scope) string { return For(cx).ColorPink() }
+func ColorPink(cx *core.Scope) string { return textFor(cx, textColorPink) }
 
 // ColorPink is the package's ColorPink in the language of msgs.
 func (msgs Messages) ColorPink() string { return msgs.text(textColorPink) }
 
 // ColorGreen says "Green"
 // in the language the app shows under cx.
-func ColorGreen(cx *core.Scope) string { return For(cx).ColorGreen() }
+func ColorGreen(cx *core.Scope) string { return textFor(cx, textColorGreen) }
 
 // ColorGreen is the package's ColorGreen in the language of msgs.
 func (msgs Messages) ColorGreen() string { return msgs.text(textColorGreen) }
 
 // ColorAmber says "Amber"
 // in the language the app shows under cx.
-func ColorAmber(cx *core.Scope) string { return For(cx).ColorAmber() }
+func ColorAmber(cx *core.Scope) string { return textFor(cx, textColorAmber) }
 
 // ColorAmber is the package's ColorAmber in the language of msgs.
 func (msgs Messages) ColorAmber() string { return msgs.text(textColorAmber) }
 
 // ColorCustom says "Custom"
 // in the language the app shows under cx.
-func ColorCustom(cx *core.Scope) string { return For(cx).ColorCustom() }
+func ColorCustom(cx *core.Scope) string { return textFor(cx, textColorCustom) }
 
 // ColorCustom is the package's ColorCustom in the language of msgs.
 func (msgs Messages) ColorCustom() string { return msgs.text(textColorCustom) }
