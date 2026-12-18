@@ -1,3 +1,4 @@
+// Deprecated: NSGo support is now implemented directly upstream by Kubai Icons (https://icons.kubai.design/). Use github.com/kubai087/kubai-icons/packages/nsgo/kubai instead.
 module github.com/nsgo-dev/nsgo-icons-kubai
 
 go 1.27.5

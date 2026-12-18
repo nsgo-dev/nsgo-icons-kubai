@@ -55,6 +55,18 @@ header .wrap {
 header .name { font-weight: 600; color: var(--text); margin-right: auto; }
 header a:not(.name) { color: var(--muted); font-size: 15px; }
 
+.notice {
+  margin: 16px 0 0;
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.notice strong { color: var(--text); }
+
 .hero { text-align: center; padding: 72px 0 48px; }
 
 .hero h1 {
