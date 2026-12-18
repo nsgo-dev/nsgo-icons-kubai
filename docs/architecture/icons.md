@@ -31,9 +31,9 @@ Names are upstream's in PascalCase. A name with a leading digit, or one the pack
 
 A 460 ms timing on upstream's curve moves the value. A hover that turns back jumps to the same pose on the other half. A click plays to the hover pose and back to rest. Accessors parse their program on first use and share it afterwards.
 
-## Goals
+## Limits
 
-The pack does not yet do these of upstream's:
+The pack does not do these of upstream's:
 
 - The light rim's blur.
 - Luminance masks, such as `shuffle`'s and `ufo`'s fades.
