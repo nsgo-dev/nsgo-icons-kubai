@@ -18,6 +18,9 @@
   为 <a href="https://github.com/nsgo-dev/nsgo">NSGo</a> 应用提供的 3,136 个 <a href="https://github.com/kubai087/kubai-icons">Kubai Icons</a>：分层绘制，随强调色着色，悬停时会动，运行时不需要 JavaScript。
 </p>
 
+> [!IMPORTANT]
+> 本仓库已归档。上游 [Kubai Icons](https://icons.kubai.design/) 已直接实现 NSGo 支持（[`packages/nsgo`](https://github.com/kubai087/kubai-icons/tree/main/packages/nsgo)），请改用上游包。
+
 <p align="center">
   <img src="../../website/assets/gallery.png" alt="NSGo Kubai Icons">
 </p>

@@ -18,4 +18,8 @@
 //
 // The generated assets are pinned in upstream.json and covered by
 // upstream's MIT license in LICENSE-ICONS.
+//
+// Deprecated: NSGo support is now implemented directly upstream by Kubai Icons
+// (https://icons.kubai.design/). Use
+// github.com/kubai087/kubai-icons/packages/nsgo/kubai instead.
 package kubai

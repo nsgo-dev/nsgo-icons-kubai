@@ -18,6 +18,9 @@
   3,136 <a href="https://github.com/kubai087/kubai-icons">Kubai Icons</a> for <a href="https://github.com/nsgo-dev/nsgo">NSGo</a> apps: layered, tinted with your accent, and moving on hover, with no JavaScript at run time.
 </p>
 
+> [!IMPORTANT]
+> This repository is archived. NSGo support is now implemented directly upstream by [Kubai Icons](https://icons.kubai.design/) ([`packages/nsgo`](https://github.com/kubai087/kubai-icons/tree/main/packages/nsgo)); use the upstream package instead.
+
 <p align="center">
   <img src="website/assets/gallery.png" alt="NSGo Kubai Icons">
 </p>
