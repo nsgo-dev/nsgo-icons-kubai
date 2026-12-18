@@ -19,8 +19,8 @@ Run the checks in [Verification](ARCHITECTURE.md#verification) from the reposito
 
 ## Documentation
 
-- Update a document only when a fact its reader needs changes.
-- Keep each document within its budget and written for its reader.
-- Record completed user-visible outcomes as one-clause `Unreleased` bullets in [CHANGELOG.md](CHANGELOG.md).
-- Repair a document you touch instead of appending to it.
-- Keep `README.md` and `README.zh-CN.md` equivalent; everything else, including code comments, is English.
+- Update a document only when a fact its reader needs changes, and write only what the code cannot show.
+- Keep each document within its budget and written for its reader; repair a document you touch instead of appending to it.
+- Record completed user-visible outcomes as one-sentence bullets, crediting each pull request's author, in a kebab-case fragment under `changelog.d/`, never directly in `CHANGELOG.md`. A release rewrites `CHANGELOG.md` from the fragments.
+- Track planned work in GitHub Issues, not roadmap files.
+- Keep `README.md` and `docs/readme/README.zh-CN.md` equivalent; everything else, including code comments, is English.
